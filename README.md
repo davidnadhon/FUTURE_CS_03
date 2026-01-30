@@ -1,150 +1,101 @@
-# SecureShare-AES
-
-## Système de Partage de Fichiers Sécurisé
-
-SecureShare-AES est une application web développée dans le cadre d’un stage pratique en cybersécurité. Elle permet de stocker et de partager des fichiers de manière confidentielle en garantissant qu’aucune donnée n’est jamais conservée en clair sur le serveur.
-
-Le principe fondamental du projet est le **chiffrement côté serveur avant stockage** : chaque fichier est chiffré avant son écriture sur le disque et n’est déchiffré qu’au moment du téléchargement par l’utilisateur.
+# Internship Task 3: CyberSentinel Vault - Secure AES Web Encryption
+**Organization:** Future Interns  
+**Intern:** NADHON AZO KOKOU DAVID  
+**ID:** FIT/DEC25/CS5454  
+**Role:** Security Developer
 
 ---
 
-## Objectifs du projet
+## 🛡️ Project Overview
+**CyberSentinel Vault** is a professional-grade web application designed to ensure data confidentiality. It allows users to encrypt and decrypt sensitive files (documents, images, PDFs) using the **AES-256 (Advanced Encryption Standard)** algorithm. 
 
-* Mettre en œuvre un mécanisme de chiffrement symétrique robuste pour la protection des fichiers.
-* Garantir la confidentialité des données au repos.
-* Illustrer des concepts clés de la cryptographie appliquée dans une application web.
-* Fournir une base pédagogique pour des améliorations futures (authentification, gestion des clés, intégrité).
+This project follows a modular architecture, separating the core cryptographic logic from the web interface, ensuring clean code and easy maintenance.
 
----
+## 🚀 Key Features
+- **Modern UI:** Responsive "Dark/Light" interface built with Flask and Tailwind CSS.
+- **Drag & Drop:** Streamlined file selection for better user experience.
+- **Automated Key Management:** The system automatically generates and manages the `secret.key` file.
+- **Secure Storage (Vault):** A dedicated folder to store and list all processed files.
+- **Modular Design:** Clean separation between the security engine (`crypto_logic.py`) and the web server (`app.py`).
 
-## Stack technique
-
-### Backend
-
-* Python 3.x
-* Flask (framework web)
-
-### Cryptographie
-
-* PyCryptodome
-* AES-128 (Advanced Encryption Standard)
-* Mode CBC (Cipher Block Chaining)
-
-### Frontend
-
-* HTML5 / CSS3
-* Design inspiré d’un style « Retro Terminal » (Matrix-like)
+## 🛠️ Technical Stack
+- **Backend:** Python 3.12+
+- **Framework:** Flask
+- **Encryption:** Cryptography (Fernet/AES-256)
+- **Frontend:** HTML5, JavaScript, Tailwind CSS
 
 ---
 
-## Architecture de sécurité
+## ⚙️ Installation & Setup (How to run)
 
-### 1. Processus de chiffrement
+Follow these steps to set up the project on your local machine:
 
-* **Algorithme** : AES-128 en mode CBC.
-* **Padding** : PKCS#7 afin d’aligner les données sur des blocs de 16 octets.
-* **Vecteur d’initialisation (IV)** :
-
-  * Généré aléatoirement pour chaque opération de chiffrement.
-  * Garantit que deux fichiers identiques ne produisent jamais le même texte chiffré.
-* **Stockage de l’IV** :
-
-  * L’IV est concaténé au début du fichier chiffré afin d’être récupéré lors du déchiffrement.
-
-### 2. Confidentialité au repos
-
-Même en cas d’accès non autorisé au serveur ou au dossier de stockage (`fichiers_finaux/`), les fichiers restent illisibles. Les données sont stockées sous forme binaire chiffrée, avec l’extension `.locked`.
-
-Aucun fichier n’est conservé en clair sur le disque.
-
----
-
-## Structure du projet
-
-```
-secure-share/
-│
-├── app.py              # Logique principale du serveur Flask
-├── fichiers_finaux/    # Dossier de stockage des fichiers chiffrés (exclu du dépôt)
-├── templates/
-│   └── index.html      # Interface utilisateur
-├── .gitignore          # Exclusion des fichiers sensibles
-├── README.md           # Documentation du projet
-```
-
----
-
-## Installation
-
-### Prérequis
-
-* Python 3.x installé
-* pip (gestionnaire de paquets Python)
-
-### Étapes
-
-1. Cloner le dépôt :
-
+### 1. Clone the repository
 ```bash
-git clone https://github.com/TON_PSEUDO/secure-share.git
-cd secure-share
+git clone https://github.com/Davidnadhon/FUTURE_CS_03.git
+cd FUTURE_CS_03
 ```
 
-2. Installer les dépendances :
-
+### 2. Create a Virtual Environment
+It is recommended to use a virtual environment to keep dependencies isolated.
 ```bash
-pip install flask pycryptodome
+# Windows
+python -m venv .venv
+
+# Activate the environment
+.venv\Scripts\activate
 ```
 
-3. Lancer le serveur :
+### 3. Install Dependencies
+Install the required libraries using the requirements file:
+```bash
+pip install flask cryptography
+```
 
+### 4. Run the Application
+Launch the Flask server:
 ```bash
 python app.py
+
+Open your browser and go to: http://127.0.0.1:5000
+```
+## 📂 Project Structure
+
+```
+     TACHE_3/
+    ├── app.py
+    ├── crypto_logic.py
+    ├── secret.key
+    ├── vault/ (Dossier où seront stockés les fichiers cryptés)
+    └── templates/
+        └── index.html
 ```
 
-4. Accéder à l’application via un navigateur :
+- **app.py :** The Flask server and route management.
 
-```
-http://127.0.0.1:5000
-```
+- **crypto_logic.py :** The core AES encryption engine.
 
----
+- **templates/index.html :** The modern web interface.
 
-## Utilisation
+- **vault/ :** Directory where encrypted/decrypted files are stored.
 
-* L’utilisateur sélectionne un fichier via l’interface web.
-* Le fichier est chiffré côté serveur avant d’être enregistré sur le disque.
-* Lors du téléchargement, le fichier est déchiffré dynamiquement puis transmis à l’utilisateur.
+- **secret.key :** Generated automatically on the first run.
 
----
 
-## Limitations connues
+## 📸 Screenshots
 
-* La clé de chiffrement est actuellement codée en dur dans l’application.
-* Absence de système d’authentification et de gestion des utilisateurs.
-* Pas de mécanisme de vérification d’intégrité des fichiers.
-* Le mode CBC ne fournit pas d’authentification des données.
 
----
+Main Interface:
+![alt text](./Screenshots/UI_Design.png)
 
-## Pistes d’amélioration
+Encryption Process:
+![alt text](./Screenshots/Encryption_Proof.png)
 
-* Gestion sécurisée des clés via un coffre-fort (ex. HashiCorp Vault).
-* Authentification des utilisateurs avec des clés de chiffrement distinctes.
-* Passage à AES-GCM pour assurer à la fois confidentialité et intégrité.
-* Ajout d’un HMAC pour la vérification d’intégrité des fichiers.
-* Journalisation et audit des accès.
+This project was developed as part of the Cybersecurity Fellowship at Future Interns.
 
 ---
-
-## Avertissement de sécurité
-
-Ce projet est à vocation pédagogique. Il ne doit pas être utilisé tel quel en production sans une revue de sécurité approfondie et la mise en place des améliorations mentionnées.
-
----
-
 ## Auteur
 
-BARIKI Wilson
+DAVID NADHON
 Stagiaire en cybersécurité
 Projet réalisé en janvier 2026

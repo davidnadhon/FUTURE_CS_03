@@ -2,194 +2,76 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> CyberVault - Secure Share</title>
-    <!-- Importation d'une police "Monospace" pour le look code -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --matrix-green: #00ff41;
-            --dark-bg: #0d0208;
-            --card-bg: #151515;
-            --border-glow: 0 0 10px rgba(0, 255, 65, 0.2);
-        }
-
-        body {
-            background-color: var(--dark-bg);
-            color: var(--matrix-green);
-            font-family: 'Fira Code', monospace;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            padding: 40px 0;
-            border-bottom: 1px solid var(--matrix-green);
-            margin-bottom: 40px;
-            text-shadow: 0 0 8px var(--matrix-green);
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--matrix-green);
-            border-radius: 8px;
-            padding: 25px;
-            margin-bottom: 30px;
-            box-shadow: var(--border-glow);
-        }
-
-        .card-title {
-            color: white;
-            border-left: 4px solid var(--matrix-green);
-            padding-left: 15px;
-            margin-bottom: 20px;
-            font-size: 1.2rem;
-        }
-
-        /* Style des entrées de fichier */
-        input[type="file"] {
-            background: #000;
-            color: var(--matrix-green);
-            border: 1px dashed var(--matrix-green);
-            padding: 10px;
-            width: 100%;
-            margin-bottom: 15px;
-            cursor: pointer;
-        }
-
-        /* Boutons personnalisés */
-        .btn {
-            background: transparent;
-            color: var(--matrix-green);
-            border: 1px solid var(--matrix-green);
-            padding: 10px 20px;
-            font-family: 'Fira Code', monospace;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            font-weight: bold;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .btn:hover {
-            background: var(--matrix-green);
-            color: var(--dark-bg);
-            box-shadow: 0 0 20px var(--matrix-green);
-        }
-
-        /* Liste des fichiers */
-        .file-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        .file-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px;
-            border-bottom: 1px solid #333;
-            transition: background 0.2s;
-        }
-
-        .file-item:hover {
-            background: rgba(0, 255, 65, 0.05);
-        }
-
-        .file-name {
-            color: #ccc;
-        }
-
-        .file-name::before {
-            content: "> ";
-            color: var(--matrix-green);
-        }
-
-        /* Alertes Flash */
-        .alert {
-            padding: 15px;
-            margin-bottom: 20px;
-            border: 1px solid #00ff41;
-            background: rgba(0, 255, 65, 0.1);
-            text-align: center;
-        }
-
-        .status-dot {
-            height: 10px;
-            width: 10px;
-            background-color: var(--matrix-green);
-            border-radius: 50%;
-            display: inline-block;
-            margin-right: 10px;
-            animation: blink 1.5s infinite;
-        }
-
-        @keyframes blink {
-            0% { opacity: 1; }
-            50% { opacity: 0.3; }
-            100% { opacity: 1; }
-        }
-    </style>
+    <title>CyberSentinel Vault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="bg-slate-900 text-white font-sans min-h-screen p-10">
 
-<div class="container">
-    <header>
-        <h1><span class="status-dot"></span>CYBERVAULT v1.0</h1>
-        <p>Système de transfert chiffré AES-256</p>
-    </header>
+    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10">
 
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        {% for message in messages %}
-          <div class="alert">SYSTEM_MSG: {{ message }}</div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
+        <!-- SECTION GAUCHE : UPLOAD -->
+        <div class="bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700">
+            <h1 class="text-3xl font-bold text-cyan-400 mb-2">CYBERSENTINEL</h1>
+            <p class="text-slate-400 mb-8 italic text-sm">Système de Cryptage AES Automatisé</p>
 
-    <div class="card">
-        <div class="card-title">IMPORT_ENCRYPT_PROTOCOL</div>
-        <form action="/upload" method="post" enctype="multipart/form-data">
-            <input type="file" name="file" required>
-            <button type="submit" class="btn">Exécuter le chiffrement</button>
-        </form>
+            <form action="/" method="post" enctype="multipart/form-data" id="upload-form">
+                <!-- Zone Drag & Drop -->
+                <div id="drop-zone" class="border-2 border-dashed border-slate-600 rounded-xl p-10 text-center hover:border-cyan-500 transition-all cursor-pointer bg-slate-800/50">
+                    <input type="file" name="file" id="file-input" class="hidden">
+                    <p id="file-name" class="text-slate-300">Glissez un fichier ici ou cliquez pour parcourir</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <button type="submit" name="action" value="encrypt" class="bg-rose-600 hover:bg-rose-700 py-3 rounded-lg font-bold shadow-lg transition-transform active:scale-95">CRYPTER</button>
+                    <button type="submit" name="action" value="decrypt" class="bg-emerald-600 hover:bg-emerald-700 py-3 rounded-lg font-bold shadow-lg transition-transform active:scale-95">DÉCRYPTER</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SECTION DROITE : COFFRE-FORT (Fichiers) -->
+        <div class="bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700">
+            <h2 class="text-xl font-bold text-slate-200 mb-6 flex items-center">
+                <span class="mr-2">📂</span> Fichiers Traités (Vault)
+            </h2>
+
+            <div class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                {% for file in files %}
+                <div class="flex items-center justify-between bg-slate-700/50 p-3 rounded-lg border border-slate-600">
+                    <span class="text-xs truncate max-w-[180px] {{ 'text-rose-400' if 'LOCKED' in file else 'text-emerald-400' }}">
+                        {{ file }}
+                    </span>
+                    <a href="{{ url_for('download', filename=file) }}" class="text-[10px] bg-slate-600 hover:bg-cyan-600 px-3 py-1 rounded text-white transition">Télécharger</a>
+                </div>
+                {% endfor %}
+                {% if not files %}
+                <p class="text-slate-500 text-sm italic">Aucun fichier dans le coffre-fort.</p>
+                {% endif %}
+            </div>
+        </div>
     </div>
 
-    <div class="card">
-        <div class="card-title">SECURE_STORAGE_FILES</div>
-        <ul class="file-list">
-            {% for file in files %}
-            <li class="file-item">
-                <span class="file-name">{{ file }}</span>
-                <a href="/download/{{ file }}" class="btn" style="font-size: 0.8rem;">Déchiffrer</a>
-            </li>
-            {% endfor %}
-            {% if not files %}
-            <li class="file-item" style="color: #666;">[ RÉPERTOIRE VIDE ]</li>
-            {% endif %}
-        </ul>
-    </div>
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileName = document.getElementById('file-name');
 
-    <footer style="text-align: center; margin-top: 50px; font-size: 0.7rem; color: #444;">
-        &copy; 2023 - Tâche de cybersécurité 3 - Système de partage de fichiers sécurisé - Future Interns
-    </footer>
-</div>
+        // Au clic sur la zone, on ouvre le sélecteur
+        dropZone.onclick = () => fileInput.click();
 
+        // Afficher le nom du fichier quand il est sélectionné
+        fileInput.onchange = () => {
+            if (fileInput.files.length > 0) fileName.innerText = fileInput.files[0].name;
+        };
+
+        // Gestion du Glisser-Déposer
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('border-cyan-500'); };
+        dropZone.ondragleave = () => { dropZone.classList.remove('border-cyan-500'); };
+        dropZone.ondrop = (e) => {
+            e.preventDefault();
+            fileInput.files = e.dataTransfer.files;
+            fileName.innerText = e.dataTransfer.files[0].name;
+            dropZone.classList.remove('border-cyan-500');
+        };
+    </script>
 </body>
-</html> 
-
-
-
+</html>

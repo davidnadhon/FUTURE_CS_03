@@ -1,60 +1,47 @@
-
-
-from flask import Flask, render_template, request, send_file, flash, redirect
 import os
-import io
-from crypto import encrypt_data, decrypt_data
+from flask import Flask, render_template, request, send_from_directory, redirect, url_for
+from crypto_logic import CyberCrypto
 
 app = Flask(__name__)
-app.secret_key = "super_secret_session_key" # Pour les messages flash
-UPLOAD_FOLDER = 'uploads'
+app.config['VAULT'] = 'vault'
+# Instance de notre moteur de cryptage
+crypto = CyberCrypto()
 
-if not os.path.exists(UPLOAD_FOLDER):
-    os.makedirs(UPLOAD_FOLDER)
+# Créer le dossier vault s'il n'existe pas
+if not os.path.exists(app.config['VAULT']):
+    os.makedirs(app.config['VAULT'])
 
-@app.route('/')
+
+@app.route("/", methods=["GET", "POST"])
 def index():
-    files = os.listdir(UPLOAD_FOLDER)
-    return render_template('index.html', files=files)
+    if request.method == "POST":
+        file = request.files.get("file") # Récupère le fichier envoyé
+        action = request.form.get("action") # 'encrypt' ou 'decrypt'
 
-@app.route('/upload', methods=['POST'])
-def upload_file():
-    if 'file' not in request.files:
-        return redirect('/')
-    
-    file = request.files['file']
-    if file.filename == '':
-        return redirect('/')
+        if file:
+            data = file.read()
+            try:
+                processed_data = crypto.process_file(data, action)
+                # On préfixe le nom pour savoir ce que c'est
+                prefix = "LOCKED_" if action == "encrypt" else "UNLOCKED_"
+                filename = prefix + file.filename
 
-    # Lire le contenu, le chiffrer et l'enregistrer
-    file_data = file.read()
-    encrypted_content = encrypt_data(file_data)
-    
-    with open(os.path.join(UPLOAD_FOLDER, file.filename + ".enc"), "wb") as f:
-        f.write(encrypted_content)
-    
-    flash(f"Fichier '{file.filename}' chiffré et sauvegardé !")
-    return redirect('/')
+                # Sauvegarde dans le coffre-fort (vault)
+                save_path = os.path.join(app.config['VAULT'], filename)
+                with open(save_path, "wb") as f:
+                    f.write(processed_data)
+            except Exception:
+                pass  # Gérer l'erreur proprement ici si besoin
 
-@app.route('/download/<filename>')
-def download_file(filename):
-    file_path = os.path.join(UPLOAD_FOLDER, filename)
-    
-    with open(file_path, "rb") as f:
-        encrypted_data = f.read()
-    
-    decrypted_content = decrypt_data(encrypted_data)
-    
-    if decrypted_content is None:
-        return "Erreur de déchiffrement", 403
+    # Lister les fichiers présents dans le coffre-fort
+    files = os.listdir(app.config['VAULT'])
+    return render_template("index.html", files=files)
 
-    # On renvoie le fichier déchiffré au navigateur sans le stocker sur le disque
-    original_name = filename.replace(".enc", "")
-    return send_file(
-        io.BytesIO(decrypted_content),
-        download_name=original_name,
-        as_attachment=True
-    )
+# Scanne le dossier vault pour afficher la liste à droite de l'écran
+@app.route("/download/<filename>")
+def download(filename):
+    return send_from_directory(app.config['VAULT'], filename)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     app.run(debug=True)
